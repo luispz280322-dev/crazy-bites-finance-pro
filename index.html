@@ -49,7 +49,96 @@ label{display:block;color:var(--purple2);font-size:12px;margin:12px 0 6px}input,
 <div class="field fullrow"><label>Descripción</label><input id="expenseDescription" placeholder="Concepto del gasto" required></div><div class="field fullrow"><button class="btn" type="submit">Guardar gasto</button><span class="small muted" id="expenseMsg"></span></div></form></div><div class="section"><h3>Historial de gastos</h3><div class="panel tablewrap" id="expenseList"></div></div></section>
 <section id="view-Transferencias" class="hidden"><div class="panel"><h3>Registrar transferencia entre cuentas</h3><form id="transferForm" class="formgrid"><div class="field"><label>Cuenta de origen</label><select id="fromAccount" required></select></div><div class="field"><label>Cuenta destino</label><select id="toAccount" required></select></div><div class="field"><label>Importe (MXN)</label><input id="transferAmount" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Fecha</label><input id="transferDate" type="date" required></div><div class="field fullrow"><label>Descripción</label><input id="transferDescription" placeholder="Motivo de la transferencia"></div><div class="field fullrow"><button class="btn" type="submit">Guardar transferencia</button><span class="small muted" id="transferMsg"></span></div></form></div><div class="section"><h3>Historial de transferencias</h3><div class="panel tablewrap" id="transferList"></div></div></section>
 <section id="view-Compras" class="hidden"><div class="panel"><h3>Compras</h3><p class="notice">Este módulo requiere crear primero las tablas de proveedores, compras y detalle de compras. Todavía no registra movimientos ni modifica inventario.</p></div></section>
-<section id="view-Inventario" class="hidden"><div class="panel"><h3>Inventario</h3><p class="notice">Pendiente de conectar con las tablas de productos, ingredientes, existencias y movimientos de inventario.</p></div></section>
+<section id="view-Inventario" class="hidden">
+
+  <div class="panel">
+    <h3>Registrar ingrediente</h3>
+
+    <form id="ingredientForm">
+      <div class="field">
+        <label>Nombre del ingrediente</label>
+        <input id="ingredientName" required placeholder="Ej. Pepino">
+      </div>
+
+      <div class="field">
+        <label>Unidad de medida</label>
+        <select id="ingredientUnit" required>
+          <option value="kg">Kilogramo (kg)</option>
+          <option value="g">Gramo (g)</option>
+          <option value="l">Litro (l)</option>
+          <option value="ml">Mililitro (ml)</option>
+          <option value="pieza">Pieza</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Costo por unidad base (MXN)</label>
+        <input id="ingredientCost" type="number" min="0" step="0.0001" required>
+      </div>
+
+      <button class="btn" type="submit">Guardar ingrediente</button>
+      <span class="small muted" id="ingredientMsg"></span>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h3>Registrar movimiento</h3>
+
+    <form id="movementForm">
+      <div class="field">
+        <label>Ingrediente</label>
+        <select id="movementIngredient" required></select>
+      </div>
+
+      <div class="field">
+        <label>Tipo de movimiento</label>
+        <select id="movementType" required>
+          <option value="entry">Entrada</option>
+          <option value="exit">Salida</option>
+          <option value="adjustment">Ajuste de inventario</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Cantidad</label>
+        <input id="movementQuantity" type="number" min="0.0001" step="0.0001" required>
+      </div>
+
+      <div class="field">
+        <label>Costo unitario (MXN)</label>
+        <input id="movementCost" type="number" min="0" step="0.0001" required>
+      </div>
+
+      <div class="field">
+        <label>Fecha</label>
+        <input id="movementDate" type="date" required>
+      </div>
+
+      <div class="field full">
+        <label>Descripción</label>
+        <input id="movementDescription" placeholder="Descripción opcional">
+      </div>
+
+      <button class="btn" type="submit">Guardar movimiento</button>
+      <span class="small muted" id="movementMsg"></span>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h3>Existencias actuales</h3>
+    <div id="inventoryList">
+      <div class="empty">Cargando inventario...</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Historial de movimientos</h3>
+    <div id="movementList">
+      <div class="empty">Cargando movimientos...</div>
+    </div>
+  </div>
+
+</section>
 <section id="view-Productos" class="hidden">
   <div class="panel">
     <h3>Registrar producto</h3>
