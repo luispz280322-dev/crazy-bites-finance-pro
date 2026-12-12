@@ -237,7 +237,7 @@ async function loadInventory(){
   const [ingredientsResult,movementsResult] = await Promise.all([
     db.from('finance_ingredients')
       .select('*')
-      .eq('active',true)
+      .eq('is_active',true)
       .order('name'),
     db.from('finance_inventory_movements')
       .select('*, finance_ingredients(name,unit)')
