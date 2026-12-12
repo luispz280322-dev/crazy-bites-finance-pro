@@ -50,7 +50,53 @@ label{display:block;color:var(--purple2);font-size:12px;margin:12px 0 6px}input,
 <section id="view-Transferencias" class="hidden"><div class="panel"><h3>Registrar transferencia entre cuentas</h3><form id="transferForm" class="formgrid"><div class="field"><label>Cuenta de origen</label><select id="fromAccount" required></select></div><div class="field"><label>Cuenta destino</label><select id="toAccount" required></select></div><div class="field"><label>Importe (MXN)</label><input id="transferAmount" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Fecha</label><input id="transferDate" type="date" required></div><div class="field fullrow"><label>Descripción</label><input id="transferDescription" placeholder="Motivo de la transferencia"></div><div class="field fullrow"><button class="btn" type="submit">Guardar transferencia</button><span class="small muted" id="transferMsg"></span></div></form></div><div class="section"><h3>Historial de transferencias</h3><div class="panel tablewrap" id="transferList"></div></div></section>
 <section id="view-Compras" class="hidden"><div class="panel"><h3>Compras</h3><p class="notice">Este módulo requiere crear primero las tablas de proveedores, compras y detalle de compras. Todavía no registra movimientos ni modifica inventario.</p></div></section>
 <section id="view-Inventario" class="hidden"><div class="panel"><h3>Inventario</h3><p class="notice">Pendiente de conectar con las tablas de productos, ingredientes, existencias y movimientos de inventario.</p></div></section>
-<section id="view-Productos" class="hidden"><div class="panel"><h3>Productos</h3><p class="notice">Pendiente de crear las tablas de productos y recetas.</p></div></section>
+<section id="view-Productos" class="hidden">
+  <div class="panel">
+    <h3>Registrar producto</h3>
+
+    <form id="productForm" onsubmit="saveProduct(event)">
+      <label>Nombre del producto</label>
+      <input id="productName" required placeholder="Ej. Pepinos locos">
+
+      <label>Descripción</label>
+      <input id="productDescription" placeholder="Descripción del producto">
+
+      <label>Código o SKU</label>
+      <input id="productSku" placeholder="Opcional">
+
+      <label>Categoría</label>
+      <input id="productCategory" placeholder="Ej. Snacks">
+
+      <label>Precio de venta (MXN)</label>
+      <input id="productPrice" type="number" min="0" step="0.01" required>
+
+      <label>Método de costeo</label>
+      <select id="productCostMethod">
+        <option value="manual">Costo manual</option>
+        <option value="recipe">Por receta</option>
+      </select>
+
+      <label>Costo manual (MXN)</label>
+      <input id="productCost" type="number" min="0" step="0.01" value="0">
+
+      <label>
+        <input id="productTracksInventory" type="checkbox" checked>
+        Controlar inventario
+      </label>
+
+      <button class="btn" type="submit">Guardar producto</button>
+      <div id="productMsg"></div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h3>Productos registrados</h3>
+    <div id="productList">
+      <div class="empty">Cargando productos...</div>
+    </div>
+  </div>
+</section>
+
 <section id="view-Clientes" class="hidden"><div class="panel"><h3>Clientes</h3><p class="notice">Pendiente de crear las tablas de clientes y vincularlas con ventas.</p></div></section>
 <section id="view-Deudas" class="hidden"><div class="panel"><h3>Deudas</h3><p class="notice">Pendiente de definir y crear las tablas de cuentas por cobrar y por pagar.</p></div></section>
 <section id="view-Reportes" class="hidden"><div class="panel"><h3>Reportes</h3><p class="notice">Los reportes financieros se habilitarán con los movimientos registrados. Los reportes operativos requieren sus módulos correspondientes.</p></div></section>
@@ -134,6 +180,54 @@ function renderProducts(){
       </table>`
     : '<div class="empty">Todavía no hay productos registrados.</div>';
 }
+
+async function saveProduct(event){
+  event.preventDefault();
+
+  const name = $('productName').value.trim();
+  const price = Number($('productPrice').value);
+  const cost = Number($('productCost').value);
+
+  if(!name){
+    alert('Escribe el nombre del producto.');
+    return;
+  }
+
+  if(!Number.isFinite(price) || price < 0 ||
+     !Number.isFinite(cost) || cost < 0){
+    alert('Revisa el precio y el costo.');
+    return;
+  }
+
+  const product = {
+    name,
+    description: $('productDescription').value.trim(),
+    sku: $('productSku').value.trim() || null,
+    category: $('productCategory').value.trim() || null,
+    sale_price: price,
+    cost_method: $('productCostMethod').value,
+    manual_cost: cost,
+    tracks_inventory: $('productTracksInventory').checked
+  };
+
+  const {error} = await db
+    .from('finance_products')
+    .insert(product);
+
+  if(error){
+    alert('Error al guardar producto: ' + error.message);
+    return;
+  }
+
+  $('productForm').reset();
+  $('productCost').value = '0';
+  $('productTracksInventory').checked = true;
+
+  await refresh();
+  alert('Producto guardado correctamente.');
+}
+
+window.saveProduct = saveProduct;
 
 async function refresh(){
   await loadBase();
