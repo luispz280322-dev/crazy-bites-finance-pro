@@ -1,261 +1,113 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CRAZY BITES FINANCE PRO</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root {
-  --bg:#08070d;
-  --panel:#13111b;
-  --panel2:#1d1929;
-  --gold:#a855f7;
-  --gold2:#d8b4fe;
-  --text:#f8f5ff;
-  --muted:#a49bb5;
-  --border:#352b45;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,sans-serif;min-height:100vh;
-}
-button,input{font:inherit}
-.login{
-  min-height:100vh;display:flex;align-items:center;
-  justify-content:center;padding:22px;
-}
-.login-card{
-  width:100%;max-width:390px;background:var(--panel);
-  border:1px solid var(--border);border-radius:18px;
-  padding:30px;box-shadow:0 15px 50px #000;
-}
-.logo{
-  color:var(--gold);font-size:25px;font-weight:900;
-  text-align:center;letter-spacing:2px;
-}
-.subtitle{text-align:center;color:var(--muted);font-size:12px;margin:9px 0 28px}
-label{display:block;color:var(--gold2);font-size:13px;margin:15px 0 7px}
-input{
-  width:100%;padding:13px;background:#090909;
-  border:1px solid var(--border);border-radius:9px;color:white;
-}
-.btn{
-  width:100%;padding:13px;border:0;border-radius:9px;
-  background:linear-gradient(120deg,#7c3aed,#c084fc);
-  color:#17120a;font-weight:bold;margin-top:20px;
-}
-.error{color:#ff7777;font-size:13px;margin-top:12px}
-.app{display:none;min-height:100vh}
-.sidebar{
-  width:245px;background:#101010;border-right:1px solid var(--border);
-  position:fixed;inset:0 auto 0 0;padding:22px 15px;overflow:auto;
-}
-.brand{padding:8px 10px 25px;border-bottom:1px solid var(--border)}
-.brand strong{display:block;color:var(--gold);font-size:18px;letter-spacing:1px}
-.brand small{color:var(--muted)}
-.menu-title{color:#777;font-size:10px;margin:23px 10px 9px;letter-spacing:1px}
-.nav{
-  display:block;width:100%;text-align:left;padding:12px 13px;
-  margin:4px 0;border:0;border-radius:8px;background:transparent;
-  color:#bbb;cursor:pointer;
-}
-.nav.active,.nav:hover{background:#292216;color:var(--gold2)}
-.main{margin-left:245px;padding:25px;max-width:1500px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}
-.topbar h2{margin:0;font-size:21px}
-.user{color:var(--gold2);font-size:12px}
-.welcome{background:linear-gradient(110deg,#211b10,#151515);border:1px solid #554323;border-radius:14px;padding:23px;margin-bottom:20px}
-.welcome h2{margin:0 0 8px;color:var(--gold2)}
-.welcome p{margin:0;color:#aaa;font-size:13px}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px}
-.card span{font-size:12px;color:var(--muted)}
-.card strong{display:block;font-size:23px;margin-top:12px;color:var(--gold2)}
-.section{margin-top:25px}
-.section h3{font-size:16px;margin-bottom:13px}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px;color:#aaa;font-size:13px}
-.notice{color:#c9ad72;line-height:1.6}
-.hidden{display:none}
-.logout{margin-top:20px;border:1px solid #493b22;color:var(--gold2)}
-@media(max-width:800px){
- .sidebar{position:relative;width:100%;height:auto;border-right:0;border-bottom:1px solid var(--border);padding:13px}
- .brand{padding:5px 8px 13px}
- .menu-title{margin:13px 8px 5px}
- .nav{display:inline-block;width:auto;padding:10px;font-size:12px}
- .main{margin:0;padding:16px}
- .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
- .topbar h2{font-size:17px}
-}
-@media(max-width:380px){.cards{grid-template-columns:1fr}}
+:root{--bg:#08070d;--panel:#13111b;--panel2:#1d1929;--purple:#a855f7;--purple2:#d8b4fe;--text:#f8f5ff;--muted:#a49bb5;--border:#352b45;--danger:#fb7185;--green:#4ade80}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px}.login-card{width:100%;max-width:390px;background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:30px;box-shadow:0 15px 50px #000}.logo{text-align:center;color:var(--purple2);font-size:25px;font-weight:900;letter-spacing:2px}.subtitle{text-align:center;color:var(--muted);font-size:12px;margin:9px 0 25px}
+label{display:block;color:var(--purple2);font-size:12px;margin:12px 0 6px}input,select,textarea{width:100%;padding:11px;background:#090810;border:1px solid var(--border);border-radius:8px;color:var(--text)}textarea{min-height:75px;resize:vertical}.btn{padding:11px 15px;border:0;border-radius:8px;background:linear-gradient(120deg,#7c3aed,#c084fc);color:#160d20;font-weight:bold}.btn.full{width:100%;margin-top:18px}.btn.secondary{background:#292238;color:var(--purple2);border:1px solid var(--border)}.btn.danger{background:#3b1722;color:#fda4af;border:1px solid #713044}.error{color:#fda4af;font-size:13px;margin-top:12px;min-height:16px}
+.app{display:none;min-height:100vh}.sidebar{width:235px;background:#100e17;border-right:1px solid var(--border);position:fixed;inset:0 auto 0 0;padding:18px 13px;overflow:auto;z-index:5}.brand{padding:8px 10px 20px;border-bottom:1px solid var(--border)}.brand strong{display:block;color:var(--purple2);font-size:18px;letter-spacing:1px}.brand small{color:var(--muted)}.menu-title{color:#82778f;font-size:10px;margin:20px 10px 8px;letter-spacing:1px}.nav{display:block;width:100%;text-align:left;padding:11px 12px;margin:3px 0;border:0;border-radius:8px;background:transparent;color:#c2b9ce}.nav.active,.nav:hover{background:#292039;color:var(--purple2)}.main{margin-left:235px;padding:22px;max-width:1600px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.topbar h2{margin:0;font-size:21px}.user{color:var(--purple2);font-size:12px}.welcome{background:linear-gradient(110deg,#21172d,#15121c);border:1px solid #50366e;border-radius:13px;padding:20px;margin-bottom:16px}.welcome h2{margin:0 0 7px;color:var(--purple2)}.welcome p{margin:0;color:var(--muted);font-size:13px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card,.panel{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:16px}.card span{font-size:11px;color:var(--muted)}.card strong{display:block;font-size:22px;margin-top:10px;color:var(--purple2);overflow-wrap:anywhere}.section{margin-top:20px}.section h3{font-size:15px;margin:0 0 11px}.muted{color:var(--muted)}.small{font-size:12px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field.fullrow{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;min-width:650px;font-size:12px}.table th,.table td{text-align:left;padding:10px;border-bottom:1px solid var(--border);vertical-align:top}.table th{color:var(--purple2);font-weight:600}.pill{display:inline-block;padding:4px 7px;border-radius:20px;background:#292039;color:var(--purple2);font-size:10px}.pill.bad{background:#3b1722;color:#fda4af}.positive{color:var(--green)}.negative{color:#fda4af}.notice{line-height:1.6;color:#c9b7df}.hidden{display:none!important}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.toolbar input,.toolbar select{max-width:220px}.empty{text-align:center;padding:22px;color:var(--muted)}.logout{margin-top:18px;border:1px solid #49304f;color:var(--purple2)}
+@media(max-width:850px){.sidebar{position:relative;width:100%;height:auto;border:0;border-bottom:1px solid var(--border);padding:10px}.brand{padding:4px 8px 12px}.menu-title{margin:12px 8px 5px}.nav{display:inline-block;width:auto;padding:9px;font-size:11px}.main{margin:0;padding:14px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar h2{font-size:17px}}
+@media(max-width:480px){.grid2,.formgrid{grid-template-columns:1fr}.field.fullrow{grid-column:auto}.cards{gap:8px}.card{padding:12px}.card strong{font-size:19px}}
 </style>
 </head>
 <body>
-
-<div class="login" id="loginScreen">
-  <div class="login-card">
-    <div class="logo">CRAZY BITES</div>
-    <div class="subtitle">FINANCE PRO · CONTROL FINANCIERO</div>
-    <form id="loginForm">
-      <label>Correo electrónico</label>
-      <input id="email" type="email" placeholder="Tu correo" required>
-      <label>Contraseña</label>
-      <input id="password" type="password" placeholder="Tu contraseña" required>
-      <button class="btn" type="submit">INICIAR SESIÓN</button>
-      <div class="error" id="loginError"></div>
-    </form>
-    <p class="subtitle">Sistema privado de administración</p>
-  </div>
-</div>
-
+<div class="login" id="loginScreen"><div class="login-card">
+<div class="logo">CRAZY BITES</div><div class="subtitle">FINANCE PRO · CONTROL FINANCIERO</div>
+<form id="loginForm"><label>Correo electrónico</label><input id="email" type="email" autocomplete="username" placeholder="Tu correo" required>
+<label>Contraseña</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+<button class="btn full" id="loginBtn" type="submit">INICIAR SESIÓN</button><div class="error" id="loginError"></div></form>
+<p class="subtitle">Acceso privado de administración</p></div></div>
 <div class="app" id="app">
-  <aside class="sidebar">
-    <div class="brand">
-      <strong>CRAZY BITES</strong>
-      <small>FINANCE PRO</small>
-    </div>
-    <div class="menu-title">GENERAL</div>
-    <button class="nav active" data-page="Inicio">▣ Inicio</button>
-    <div class="menu-title">ADMINISTRACIÓN</div>
-    <button class="nav" data-page="Finanzas">◈ Finanzas</button>
-    <button class="nav" data-page="Caja">▤ Caja</button>
-    <button class="nav" data-page="Bancos">▣ Bancos</button>
-    <button class="nav" data-page="Ingresos">↗ Ingresos</button>
-    <button class="nav" data-page="Gastos">↙ Gastos</button>
-    <button class="nav" data-page="Compras">▧ Compras</button>
-    <button class="nav" data-page="Inventario">▦ Inventario</button>
-    <button class="nav" data-page="Productos">◇ Productos</button>
-    <button class="nav" data-page="Clientes">♙ Clientes</button>
-    <div class="menu-title">CONTROL</div>
-    <button class="nav" data-page="Deudas">▤ Deudas</button>
-    <button class="nav" data-page="Reportes">▥ Reportes</button>
-    <button class="nav" data-page="Capital">◆ Capital</button>
-    <button class="nav" data-page="Configuración">⚙ Configuración</button>
-    <button class="nav logout" id="logoutBtn">Cerrar sesión</button>
-  </aside>
-
-  <main class="main">
-    <div class="topbar">
-      <h2 id="pageTitle">Panel principal</h2>
-      <div class="user">ADMINISTRADOR</div>
-    </div>
-    <div id="dashboard">
-      <div class="welcome">
-        <h2>Bienvenido a Finance Pro</h2>
-        <p>Control financiero y administrativo de Crazy Bites.</p>
-      </div>
-      <div class="cards">
-        <div class="card"><span>EFECTIVO DISPONIBLE</span><strong>$0.00</strong></div>
-        <div class="card"><span>DINERO EN BANCOS</span><strong>$0.00</strong></div>
-        <div class="card"><span>INGRESOS</span><strong>$0.00</strong></div>
-        <div class="card"><span>GASTOS</span><strong>$0.00</strong></div>
-      </div>
-      <div class="section">
-        <h3>Resumen financiero</h3>
-        <div class="panel">
-          <p class="notice">Tu panel está preparado. Los importes se mostrarán cuando conectemos y validemos los datos de Supabase.</p>
-        </div>
-      </div>
-      <div class="section">
-        <h3>Actividad reciente</h3>
-        <div class="panel">Todavía no hay movimientos registrados.</div>
-      </div>
-    </div>
-    <div id="otherPage" class="hidden">
-      <div class="panel">
-        <h3 id="sectionTitle"></h3>
-        <p class="notice">Este módulo se habilitará en las siguientes etapas del proyecto.</p>
-      </div>
-    </div>
-  </main>
-</div>
-
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+<aside class="sidebar"><div class="brand"><strong>CRAZY BITES</strong><small>FINANCE PRO</small></div>
+<div class="menu-title">GENERAL</div><button class="nav active" data-page="Inicio">▣ Inicio</button>
+<div class="menu-title">FINANZAS</div>
+<button class="nav" data-page="Finanzas">◈ Finanzas</button><button class="nav" data-page="Caja">▤ Caja</button><button class="nav" data-page="Bancos">▣ Bancos</button><button class="nav" data-page="Ingresos">↗ Ingresos</button><button class="nav" data-page="Gastos">↙ Gastos</button><button class="nav" data-page="Transferencias">⇄ Transferencias</button>
+<div class="menu-title">OPERACIÓN</div><button class="nav" data-page="Compras">▧ Compras</button><button class="nav" data-page="Inventario">▦ Inventario</button><button class="nav" data-page="Productos">◇ Productos</button><button class="nav" data-page="Clientes">♙ Clientes</button>
+<div class="menu-title">CONTROL</div><button class="nav" data-page="Deudas">▤ Deudas</button><button class="nav" data-page="Reportes">▥ Reportes</button><button class="nav" data-page="Capital">◆ Capital</button><button class="nav" data-page="Configuración">⚙ Configuración</button><button class="nav logout" id="logoutBtn">Cerrar sesión</button>
+</aside>
+<main class="main"><div class="topbar"><h2 id="pageTitle">Inicio</h2><div class="user">ADMINISTRADOR</div></div>
+<section id="view-Inicio"><div class="welcome"><h2>Bienvenido a Finance Pro</h2><p>Control financiero de Crazy Bites. Los saldos se consultan desde Supabase.</p></div>
+<div class="cards"><div class="card"><span>EFECTIVO DISPONIBLE</span><strong id="dashCash">$0.00</strong></div><div class="card"><span>DINERO EN BANCOS</span><strong id="dashBank">$0.00</strong></div><div class="card"><span>INGRESOS DEL MES</span><strong id="dashIncome">$0.00</strong></div><div class="card"><span>GASTOS DEL MES</span><strong id="dashExpense">$0.00</strong></div></div>
+<div class="section"><h3>Actividad reciente</h3><div class="panel tablewrap" id="recentBox"><div class="empty">Cargando movimientos…</div></div></div></section>
+<section id="view-Finanzas" class="hidden"><div class="cards"><div class="card"><span>SALDO TOTAL</span><strong id="totalBalance">$0.00</strong></div><div class="card"><span>INGRESOS ACUMULADOS</span><strong id="allIncome">$0.00</strong></div><div class="card"><span>GASTOS ACUMULADOS</span><strong id="allExpense">$0.00</strong></div><div class="card"><span>CUENTAS ACTIVAS</span><strong id="accountCount">0</strong></div></div><div class="section"><h3>Saldos por cuenta</h3><div class="panel tablewrap" id="accountBalances"></div></div></section>
+<section id="view-Caja" class="hidden"><div class="section"><h3>Caja principal</h3><div class="panel" id="cashAccount"></div></div><div class="section"><h3>Movimientos de efectivo</h3><div class="panel tablewrap" id="cashMovements"></div></div></section>
+<section id="view-Bancos" class="hidden"><div class="section"><h3>Cuentas bancarias</h3><div class="panel tablewrap" id="bankAccounts"></div></div></section>
+<section id="view-Ingresos" class="hidden"><div class="panel"><h3>Registrar ingreso</h3><form id="incomeForm" class="formgrid">
+<div class="field"><label>Cuenta</label><select id="incomeAccount" required></select></div><div class="field"><label>Categoría</label><select id="incomeCategory" required></select></div>
+<div class="field"><label>Importe (MXN)</label><input id="incomeAmount" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Fecha</label><input id="incomeDate" type="date" required></div>
+<div class="field"><label>Método de pago</label><select id="incomeMethod"><option value="cash">Efectivo</option><option value="card">Tarjeta</option><option value="transfer">Transferencia</option><option value="other">Otro</option></select></div><div class="field"><label>Referencia (opcional)</label><input id="incomeReference"></div>
+<div class="field fullrow"><label>Descripción</label><input id="incomeDescription" placeholder="Concepto del ingreso" required></div><div class="field fullrow"><button class="btn" type="submit">Guardar ingreso</button><span class="small muted" id="incomeMsg"></span></div></form></div><div class="section"><h3>Historial de ingresos</h3><div class="panel tablewrap" id="incomeList"></div></div></section>
+<section id="view-Gastos" class="hidden"><div class="panel"><h3>Registrar gasto</h3><form id="expenseForm" class="formgrid">
+<div class="field"><label>Cuenta</label><select id="expenseAccount" required></select></div><div class="field"><label>Categoría</label><select id="expenseCategory" required></select></div>
+<div class="field"><label>Importe (MXN)</label><input id="expenseAmount" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Fecha</label><input id="expenseDate" type="date" required></div>
+<div class="field"><label>Método de pago</label><select id="expenseMethod"><option value="cash">Efectivo</option><option value="card">Tarjeta</option><option value="transfer">Transferencia</option><option value="other">Otro</option></select></div><div class="field"><label>Referencia (opcional)</label><input id="expenseReference"></div>
+<div class="field fullrow"><label>Descripción</label><input id="expenseDescription" placeholder="Concepto del gasto" required></div><div class="field fullrow"><button class="btn" type="submit">Guardar gasto</button><span class="small muted" id="expenseMsg"></span></div></form></div><div class="section"><h3>Historial de gastos</h3><div class="panel tablewrap" id="expenseList"></div></div></section>
+<section id="view-Transferencias" class="hidden"><div class="panel"><h3>Registrar transferencia entre cuentas</h3><form id="transferForm" class="formgrid"><div class="field"><label>Cuenta de origen</label><select id="fromAccount" required></select></div><div class="field"><label>Cuenta destino</label><select id="toAccount" required></select></div><div class="field"><label>Importe (MXN)</label><input id="transferAmount" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Fecha</label><input id="transferDate" type="date" required></div><div class="field fullrow"><label>Descripción</label><input id="transferDescription" placeholder="Motivo de la transferencia"></div><div class="field fullrow"><button class="btn" type="submit">Guardar transferencia</button><span class="small muted" id="transferMsg"></span></div></form></div><div class="section"><h3>Historial de transferencias</h3><div class="panel tablewrap" id="transferList"></div></div></section>
+<section id="view-Compras" class="hidden"><div class="panel"><h3>Compras</h3><p class="notice">Este módulo requiere crear primero las tablas de proveedores, compras y detalle de compras. Todavía no registra movimientos ni modifica inventario.</p></div></section>
+<section id="view-Inventario" class="hidden"><div class="panel"><h3>Inventario</h3><p class="notice">Pendiente de conectar con las tablas de productos, ingredientes, existencias y movimientos de inventario.</p></div></section>
+<section id="view-Productos" class="hidden"><div class="panel"><h3>Productos</h3><p class="notice">Pendiente de crear las tablas de productos y recetas.</p></div></section>
+<section id="view-Clientes" class="hidden"><div class="panel"><h3>Clientes</h3><p class="notice">Pendiente de crear las tablas de clientes y vincularlas con ventas.</p></div></section>
+<section id="view-Deudas" class="hidden"><div class="panel"><h3>Deudas</h3><p class="notice">Pendiente de definir y crear las tablas de cuentas por cobrar y por pagar.</p></div></section>
+<section id="view-Reportes" class="hidden"><div class="panel"><h3>Reportes</h3><p class="notice">Los reportes financieros se habilitarán con los movimientos registrados. Los reportes operativos requieren sus módulos correspondientes.</p></div></section>
+<section id="view-Capital" class="hidden"><div class="panel"><h3>Capital</h3><p class="notice">Las aportaciones se pueden registrar por ahora en Ingresos usando la categoría “Aportaciones de capital”. El módulo de capital detallado queda pendiente.</p></div></section>
+<section id="view-Configuración" class="hidden"><div class="panel"><h3>Configuración</h3><p class="notice">Cuenta autenticada mediante Supabase. Las categorías y cuentas actuales se administran en la base de datos. La gestión visual se añadirá después.</p></div></section>
+<div class="section small muted" id="globalStatus"></div>
+</main></div>
 <script>
-const SUPABASE_URL = 'https://ayycfdoqbxscuhwspeaa.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_8GwSHOJFd5gB979jGltHyA_gSDrWq9y';
-
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-const loginForm = document.getElementById('loginForm');
-const loginError = document.getElementById('loginError');
-const loginScreen = document.getElementById('loginScreen');
-const app = document.getElementById('app');
-
-function mostrarAplicacion() {
-  loginScreen.style.display = 'none';
-  app.style.display = 'block';
+const SUPABASE_URL='https://ayycfdoqbxscuhwspeaa.supabase.co';
+const SUPABASE_KEY='sb_publishable_8GwSHOJFd5gB979jGltHyA_gSDrWq9y';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(Number(n)||0);
+const today=()=>new Date().toLocaleDateString('en-CA');
+let accounts=[],categories=[],transactions=[],transfers=[];
+function msg(id,text,isError=false){$(id).textContent=text;$(id).style.color=isError?'#fda4af':'#4ade80';}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function accountName(id){return accounts.find(a=>a.id===id)?.name||'Cuenta';}
+function categoryName(id){return categories.find(c=>c.id===id)?.name||'—';}
+function optionsForAccounts(selectId,filter){const list=accounts.filter(a=>a.is_active && (!filter||filter(a)));$(selectId).innerHTML=list.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');}
+function optionsForCategories(selectId,type){const list=categories.filter(c=>c.is_active&&c.category_type===type);$(selectId).innerHTML=list.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');}
+function tableTransactions(rows,allowVoid=true){if(!rows.length)return '<div class="empty">No hay movimientos registrados.</div>';return `<table class="table"><thead><tr><th>Fecha</th><th>Tipo</th><th>Descripción</th><th>Cuenta</th><th>Categoría</th><th>Importe</th><th>Estado / acción</th></tr></thead><tbody>${rows.map(t=>`<tr><td>${esc(t.transaction_date)}</td><td>${t.transaction_type==='income'?'<span class="positive">Ingreso</span>':'<span class="negative">Gasto</span>'}</td><td>${esc(t.description)}</td><td>${esc(accountName(t.account_id))}</td><td>${esc(categoryName(t.category_id))}</td><td>${money(t.amount)}</td><td>${t.status==='voided'?'<span class="pill bad">Cancelado</span>':(allowVoid?`<button class="btn danger" onclick="cancelTransaction('${t.id}')">Cancelar</button>`:'<span class="pill">Aplicado</span>')}</td></tr>`).join('')}</tbody></table>`;}
+async function loadBase(){const [a,c,t,tr]=await Promise.all([
+db.from('finance_accounts').select('*').eq('is_active',true).order('name'),
+db.from('finance_categories').select('*').eq('is_active',true).order('name'),
+db.from('finance_transactions').select('*').order('transaction_date',{ascending:false}).order('created_at',{ascending:false}).limit(500),
+db.from('finance_transfers').select('*').order('transfer_date',{ascending:false}).order('created_at',{ascending:false}).limit(200)
+]);
+for(const [r,n] of [[a,'cuentas'],[c,'categorías'],[t,'movimientos'],[tr,'transferencias']])if(r.error)throw new Error('Error al cargar '+n+': '+r.error.message);
+accounts=a.data||[];categories=c.data||[];transactions=t.data||[];transfers=tr.data||[];
 }
-
-function mostrarLogin() {
-  app.style.display = 'none';
-  loginScreen.style.display = 'flex';
+async function loadBalances(){const {data,error}=await db.from('finance_account_balances').select('*');if(error)throw error;return data||[];}
+function renderAll(balances){const cash=balances.filter(x=>x.account_type==='cash').reduce((s,x)=>s+Number(x.balance),0);const bank=balances.filter(x=>x.account_type==='bank').reduce((s,x)=>s+Number(x.balance),0);const total=balances.reduce((s,x)=>s+Number(x.balance),0);
+const month=today().slice(0,7);const posted=transactions.filter(t=>t.status==='posted');const inc=posted.filter(t=>t.transaction_type==='income');const exp=posted.filter(t=>t.transaction_type==='expense');const mi=inc.filter(t=>t.transaction_date?.startsWith(month)).reduce((s,t)=>s+Number(t.amount),0);const me=exp.filter(t=>t.transaction_date?.startsWith(month)).reduce((s,t)=>s+Number(t.amount),0);
+$('dashCash').textContent=money(cash);$('dashBank').textContent=money(bank);$('dashIncome').textContent=money(mi);$('dashExpense').textContent=money(me);$('totalBalance').textContent=money(total);$('allIncome').textContent=money(inc.reduce((s,t)=>s+Number(t.amount),0));$('allExpense').textContent=money(exp.reduce((s,t)=>s+Number(t.amount),0));$('accountCount').textContent=accounts.length;
+$('accountBalances').innerHTML=balances.length?`<table class="table"><thead><tr><th>Cuenta</th><th>Tipo</th><th>Saldo actual</th></tr></thead><tbody>${balances.map(b=>`<tr><td>${esc(b.account_name||b.name||'Cuenta')}</td><td>${esc(b.account_type||'')}</td><td>${money(b.balance)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No hay cuentas.</div>';
+const recent=posted.slice(0,8);$('recentBox').innerHTML=tableTransactions(recent,false);
+const cashAccounts=accounts.filter(a=>a.account_type==='cash');$('cashAccount').innerHTML=cashAccounts.length?cashAccounts.map(a=>{const b=balances.find(x=>x.account_id===a.id);return `<p><strong>${esc(a.name)}</strong> — ${money(b?.balance)}</p>`}).join(''):'<div class="empty">No hay caja activa.</div>';
+$('cashMovements').innerHTML=tableTransactions(posted.filter(t=>cashAccounts.some(a=>a.id===t.account_id)).slice(0,100));
+const banks=accounts.filter(a=>a.account_type==='bank');$('bankAccounts').innerHTML=banks.length?`<table class="table"><thead><tr><th>Cuenta</th><th>Saldo</th></tr></thead><tbody>${banks.map(a=>{const b=balances.find(x=>x.account_id===a.id);return `<tr><td>${esc(a.name)}</td><td>${money(b?.balance)}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No hay cuentas bancarias activas.</div>';
+$('incomeList').innerHTML=tableTransactions(transactions.filter(t=>t.transaction_type==='income'));$('expenseList').innerHTML=tableTransactions(transactions.filter(t=>t.transaction_type==='expense'));
+$('transferList').innerHTML=transfers.length?`<table class="table"><thead><tr><th>Fecha</th><th>Origen</th><th>Destino</th><th>Importe</th><th>Estado</th></tr></thead><tbody>${transfers.map(t=>`<tr><td>${esc(t.transfer_date)}</td><td>${esc(accountName(t.from_account_id))}</td><td>${esc(accountName(t.to_account_id))}</td><td>${money(t.amount)}</td><td>${t.status==='voided'?'<span class="pill bad">Cancelada</span>':'<span class="pill">Aplicada</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No hay transferencias.</div>';
 }
-
-loginForm.addEventListener('submit', async function(e) {
-  e.preventDefault();
-
-  loginError.textContent = 'Verificando acceso...';
-
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-
-  const { data, error } = await db.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if (error) {
-    loginError.textContent = 'No se pudo iniciar sesión: ' + error.message;
-    return;
-  }
-
-  loginError.textContent = '';
-  mostrarAplicacion();
-});
-
-document.getElementById('logoutBtn').addEventListener('click', async () => {
-  const { error } = await db.auth.signOut();
-
-  if (error) {
-    alert('No se pudo cerrar sesión: ' + error.message);
-    return;
-  }
-
-  mostrarLogin();
-});
-
-async function iniciarSistema() {
-  const { data, error } = await db.auth.getSession();
-
-  if (error || !data.session) {
-    mostrarLogin();
-  } else {
-    mostrarAplicacion();
-  }
-}
-
-document.querySelectorAll('.nav[data-page]').forEach(button => {
-  button.addEventListener('click', () => {
-    document.querySelectorAll('.nav').forEach(b => b.classList.remove('active'));
-    button.classList.add('active');
-
-    const page = button.dataset.page;
-
-    document.getElementById('pageTitle').textContent = page;
-    document.getElementById('dashboard').classList.toggle('hidden', page !== 'Inicio');
-    document.getElementById('otherPage').classList.toggle('hidden', page === 'Inicio');
-    document.getElementById('sectionTitle').textContent = page;
-  });
-});
-
-iniciarSistema();
+async function refresh(){await loadBase();const balances=await loadBalances();optionsForAccounts('incomeAccount');optionsForAccounts('expenseAccount');optionsForAccounts('fromAccount');optionsForAccounts('toAccount');optionsForCategories('incomeCategory','income');optionsForCategories('expenseCategory','expense');renderAll(balances);}
+async function cancelTransaction(id){const reason=prompt('Escribe el motivo de la cancelación:');if(reason===null)return;if(!reason.trim()){alert('Debes escribir el motivo.');return;}if(!confirm('¿Confirmas cancelar este movimiento? Se conservará en el historial.'))return;const {error}=await db.from('finance_transactions').update({status:'voided',voided_at:new Date().toISOString(),void_reason:reason.trim()}).eq('id',id);if(error){alert('No se pudo cancelar: '+error.message);return;}await refresh();alert('Movimiento cancelado.');}
+window.cancelTransaction=cancelTransaction;
+async function submitTransaction(type,e){e.preventDefault();const p=type==='income'?'income':'expense';const amount=Number($(p+'Amount').value);if(!(amount>0)){msg(p+'Msg','El importe debe ser mayor que cero.',true);return;}
+const payload={account_id:$(p+'Account').value,category_id:$(p+'Category').value,transaction_type:type,amount,transaction_date:$(p+'Date').value,payment_method:$(p+'Method').value,description:$(p+'Description').value.trim(),reference:$(p+'Reference').value.trim()||null,source_type:'manual'};
+const {error}=await db.from('finance_transactions').insert(payload);if(error){msg(p+'Msg','Error: '+error.message,true);return;}$(p+'Form').reset();$(p+'Date').value=today();msg(p+'Msg','Guardado correctamente.');await refresh();}
+$('incomeForm').addEventListener('submit',e=>submitTransaction('income',e));$('expenseForm').addEventListener('submit',e=>submitTransaction('expense',e));
+$('transferForm').addEventListener('submit',async e=>{e.preventDefault();const from=$('fromAccount').value,to=$('toAccount').value,amount=Number($('transferAmount').value);if(from===to){msg('transferMsg','Elige dos cuentas diferentes.',true);return;}if(!(amount>0)){msg('transferMsg','El importe debe ser mayor que cero.',true);return;}const {error}=await db.from('finance_transfers').insert({from_account_id:from,to_account_id:to,amount,transfer_date:$('transferDate').value,description:$('transferDescription').value.trim()||null,status:'posted'});if(error){msg('transferMsg','Error: '+error.message,true);return;}$('transferForm').reset();$('transferDate').value=today();msg('transferMsg','Transferencia guardada.');await refresh();});
+document.querySelectorAll('.nav[data-page]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav[data-page]').forEach(x=>x.classList.remove('active'));b.classList.add('active');const page=b.dataset.page;$('pageTitle').textContent=page;document.querySelectorAll('main section[id^="view-"]').forEach(s=>s.classList.add('hidden'));$('view-'+page).classList.remove('hidden');}));
+$('incomeDate').value=today();$('expenseDate').value=today();$('transferDate').value=today();
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='VERIFICANDO…';$('loginError').textContent='';const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;$('loginBtn').textContent='INICIAR SESIÓN';if(error){$('loginError').textContent='No se pudo iniciar sesión: '+error.message;return;}await showApp();});
+async function showApp(){$('loginScreen').style.display='none';$('app').style.display='block';try{await refresh();$('globalStatus').textContent='Conectado a Supabase.';}catch(e){$('globalStatus').textContent='Error de conexión: '+e.message;console.error(e);}}
+$('logoutBtn').addEventListener('click',async()=>{const {error}=await db.auth.signOut();if(error){alert('No se pudo cerrar sesión: '+error.message);return;}$('app').style.display='none';$('loginScreen').style.display='flex';});
+(async()=>{const {data,error}=await db.auth.getSession();if(!error&&data.session)await showApp();else{$('loginScreen').style.display='flex';$('app').style.display='none';}})();
 </script>
 </body>
 </html>
