@@ -160,45 +160,56 @@ function renderProducts(){
 
   container.innerHTML = products.length
     ? `<table class="table">
-        <thead>
-          <tr>
-            <th>Producto</th>
-            <th>Precio</th>
-            <th>Costo</th>
-            <th>Ganancia</th>
-            <th>Margen</th>
-            <th>Estado</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${products.map(p => {
-            const price = Number(p.sale_price) || 0;
-            const cost = Number(
-              p.cost_method === 'manual' ? p.manual_cost : 0
-            );
-            const profit = price - cost;
-            const margin = price > 0
-              ? (profit / price) * 100
-              : 0;
-            const good = margin >= 40;
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Precio</th>
+          <th>Costo</th>
+          <th>Ganancia</th>
+          <th>Margen</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${products.map(p => {
+          const price = Number(p.sale_price) || 0;
+          const cost = Number(
+            p.cost_method === 'manual' ? p.manual_cost : 0
+          );
+          const profit = price - cost;
+          const margin = price > 0
+            ? (profit / price) * 100
+            : 0;
+          const good = margin >= 40;
 
-            return `
-              <tr>
-                <td>${esc(p.name)}</td>
-                <td>${money(price)}</td>
-                <td>${money(cost)}</td>
-                <td>${money(profit)}</td>
-                <td>
-                  <span class="pill ${good ? 'good' : 'bad'}">
-                    ${margin.toFixed(2)}%
-                  </span>
-                </td>
-                <td>${p.is_active ? 'Activo' : 'Inactivo'}</td>
-              </tr>
-            `;
-          }).join('')}
-        </tbody>
-      </table>`
+          return `
+            <tr>
+              <td>${esc(p.name)}</td>
+              <td>${money(price)}</td>
+              <td>${money(cost)}</td>
+              <td>${money(profit)}</td>
+              <td>
+                <span class="pill ${good ? 'good' : 'bad'}">
+                  ${margin.toFixed(2)}%
+                </span>
+              </td>
+              <td>${p.is_active ? 'Activo' : 'Inactivo'}</td>
+              <td>
+                <button class="btn"
+                  onclick="editProduct('${p.id}')">
+                  Editar
+                </button>
+                <button class="btn danger"
+                  onclick="toggleProduct('${p.id}',${!p.is_active})">
+                  ${p.is_active ? 'Desactivar' : 'Activar'}
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>`
     : '<div class="empty">Todavía no hay productos registrados.</div>';
 }
 
@@ -250,7 +261,87 @@ async function saveProduct(event){
 }
 
 window.saveProduct = saveProduct;
+async function editProduct(id){
+  const p = products.find(item => item.id === id);
+  if(!p) return;
 
+  const name = prompt('Nombre del producto:', p.name);
+  if(name === null) return;
+  if(!name.trim()){
+    alert('El nombre es obligatorio.');
+    return;
+  }
+
+  const description = prompt('Descripción:', p.description || '');
+  if(description === null) return;
+
+  const sku = prompt('Código o SKU:', p.sku || '');
+  if(sku === null) return;
+
+  const category = prompt('Categoría:', p.category || '');
+  if(category === null) return;
+
+  const priceText = prompt('Precio de venta:', p.sale_price);
+  if(priceText === null) return;
+
+  const costText = prompt('Costo manual:', p.manual_cost);
+  if(costText === null) return;
+
+  const price = Number(priceText);
+  const cost = Number(costText);
+
+  if(!Number.isFinite(price) || price < 0 ||
+     !Number.isFinite(cost) || cost < 0){
+    alert('Revisa el precio y el costo.');
+    return;
+  }
+
+  if(!confirm('¿Guardar los cambios del producto?')) return;
+
+  const {error} = await db
+    .from('finance_products')
+    .update({
+      name: name.trim(),
+      description: description.trim(),
+      sku: sku.trim() || null,
+      category: category.trim() || null,
+      sale_price: price,
+      manual_cost: cost
+    })
+    .eq('id', id);
+
+  if(error){
+    alert('Error al editar: ' + error.message);
+    return;
+  }
+
+  await refresh();
+  alert('Producto actualizado correctamente.');
+}
+
+window.editProduct = editProduct;
+
+
+async function toggleProduct(id, active){
+  const action = active ? 'activar' : 'desactivar';
+
+  if(!confirm('¿Confirmas ' + action + ' este producto?')) return;
+
+  const {error} = await db
+    .from('finance_products')
+    .update({is_active: active})
+    .eq('id', id);
+
+  if(error){
+    alert('Error al cambiar el estado: ' + error.message);
+    return;
+  }
+
+  await refresh();
+  alert('Estado del producto actualizado.');
+}
+
+window.toggleProduct = toggleProduct;
 async function refresh(){
   await loadBase();
   await loadProducts();
