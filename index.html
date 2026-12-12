@@ -153,6 +153,7 @@ async function loadProducts(){
   products = data || [];
 }
 
+
 function renderProducts(){
   const container = document.getElementById('productList');
   if(!container) return;
@@ -164,22 +165,43 @@ function renderProducts(){
             <th>Producto</th>
             <th>Precio</th>
             <th>Costo</th>
+            <th>Ganancia</th>
+            <th>Margen</th>
             <th>Estado</th>
           </tr>
         </thead>
         <tbody>
-          ${products.map(p => `
-            <tr>
-              <td>${esc(p.name)}</td>
-              <td>${money(p.sale_price)}</td>
-              <td>${money(p.cost_method === 'manual' ? p.manual_cost : 0)}</td>
-              <td>${p.is_active ? 'Activo' : 'Inactivo'}</td>
-            </tr>
-          `).join('')}
+          ${products.map(p => {
+            const price = Number(p.sale_price) || 0;
+            const cost = Number(
+              p.cost_method === 'manual' ? p.manual_cost : 0
+            );
+            const profit = price - cost;
+            const margin = price > 0
+              ? (profit / price) * 100
+              : 0;
+            const good = margin >= 40;
+
+            return `
+              <tr>
+                <td>${esc(p.name)}</td>
+                <td>${money(price)}</td>
+                <td>${money(cost)}</td>
+                <td>${money(profit)}</td>
+                <td>
+                  <span class="pill ${good ? 'good' : 'bad'}">
+                    ${margin.toFixed(2)}%
+                  </span>
+                </td>
+                <td>${p.is_active ? 'Activo' : 'Inactivo'}</td>
+              </tr>
+            `;
+          }).join('')}
         </tbody>
       </table>`
     : '<div class="empty">Todavía no hay productos registrados.</div>';
 }
+
 
 async function saveProduct(event){
   event.preventDefault();
