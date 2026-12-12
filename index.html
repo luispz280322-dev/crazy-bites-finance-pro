@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRAZY BITES FINANCE PRO</title>
+<style>
+:root {
+  --bg:#08070d;
+  --panel:#13111b;
+  --panel2:#1d1929;
+  --gold:#a855f7;
+  --gold2:#d8b4fe;
+  --text:#f8f5ff;
+  --muted:#a49bb5;
+  --border:#352b45;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;min-height:100vh;
+}
+button,input{font:inherit}
+.login{
+  min-height:100vh;display:flex;align-items:center;
+  justify-content:center;padding:22px;
+}
+.login-card{
+  width:100%;max-width:390px;background:var(--panel);
+  border:1px solid var(--border);border-radius:18px;
+  padding:30px;box-shadow:0 15px 50px #000;
+}
+.logo{
+  color:var(--gold);font-size:25px;font-weight:900;
+  text-align:center;letter-spacing:2px;
+}
+.subtitle{text-align:center;color:var(--muted);font-size:12px;margin:9px 0 28px}
+label{display:block;color:var(--gold2);font-size:13px;margin:15px 0 7px}
+input{
+  width:100%;padding:13px;background:#090909;
+  border:1px solid var(--border);border-radius:9px;color:white;
+}
+.btn{
+  width:100%;padding:13px;border:0;border-radius:9px;
+  background:linear-gradient(120deg,#7c3aed,#c084fc);
+  color:#17120a;font-weight:bold;margin-top:20px;
+}
+.error{color:#ff7777;font-size:13px;margin-top:12px}
+.app{display:none;min-height:100vh}
+.sidebar{
+  width:245px;background:#101010;border-right:1px solid var(--border);
+  position:fixed;inset:0 auto 0 0;padding:22px 15px;overflow:auto;
+}
+.brand{padding:8px 10px 25px;border-bottom:1px solid var(--border)}
+.brand strong{display:block;color:var(--gold);font-size:18px;letter-spacing:1px}
+.brand small{color:var(--muted)}
+.menu-title{color:#777;font-size:10px;margin:23px 10px 9px;letter-spacing:1px}
+.nav{
+  display:block;width:100%;text-align:left;padding:12px 13px;
+  margin:4px 0;border:0;border-radius:8px;background:transparent;
+  color:#bbb;cursor:pointer;
+}
+.nav.active,.nav:hover{background:#292216;color:var(--gold2)}
+.main{margin-left:245px;padding:25px;max-width:1500px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}
+.topbar h2{margin:0;font-size:21px}
+.user{color:var(--gold2);font-size:12px}
+.welcome{background:linear-gradient(110deg,#211b10,#151515);border:1px solid #554323;border-radius:14px;padding:23px;margin-bottom:20px}
+.welcome h2{margin:0 0 8px;color:var(--gold2)}
+.welcome p{margin:0;color:#aaa;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px}
+.card span{font-size:12px;color:var(--muted)}
+.card strong{display:block;font-size:23px;margin-top:12px;color:var(--gold2)}
+.section{margin-top:25px}
+.section h3{font-size:16px;margin-bottom:13px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px;color:#aaa;font-size:13px}
+.notice{color:#c9ad72;line-height:1.6}
+.hidden{display:none}
+.logout{margin-top:20px;border:1px solid #493b22;color:var(--gold2)}
+@media(max-width:800px){
+ .sidebar{position:relative;width:100%;height:auto;border-right:0;border-bottom:1px solid var(--border);padding:13px}
+ .brand{padding:5px 8px 13px}
+ .menu-title{margin:13px 8px 5px}
+ .nav{display:inline-block;width:auto;padding:10px;font-size:12px}
+ .main{margin:0;padding:16px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .topbar h2{font-size:17px}
+}
+@media(max-width:380px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="login" id="loginScreen">
+  <div class="login-card">
+    <div class="logo">CRAZY BITES</div>
+    <div class="subtitle">FINANCE PRO · CONTROL FINANCIERO</div>
+    <form id="loginForm">
+      <label>Correo electrónico</label>
+      <input id="email" type="email" placeholder="Tu correo" required>
+      <label>Contraseña</label>
+      <input id="password" type="password" placeholder="Tu contraseña" required>
+      <button class="btn" type="submit">INICIAR SESIÓN</button>
+      <div class="error" id="loginError"></div>
+    </form>
+    <p class="subtitle">Sistema privado de administración</p>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <strong>CRAZY BITES</strong>
+      <small>FINANCE PRO</small>
+    </div>
+    <div class="menu-title">GENERAL</div>
+    <button class="nav active" data-page="Inicio">▣ Inicio</button>
+    <div class="menu-title">ADMINISTRACIÓN</div>
+    <button class="nav" data-page="Finanzas">◈ Finanzas</button>
+    <button class="nav" data-page="Caja">▤ Caja</button>
+    <button class="nav" data-page="Bancos">▣ Bancos</button>
+    <button class="nav" data-page="Ingresos">↗ Ingresos</button>
+    <button class="nav" data-page="Gastos">↙ Gastos</button>
+    <button class="nav" data-page="Compras">▧ Compras</button>
+    <button class="nav" data-page="Inventario">▦ Inventario</button>
+    <button class="nav" data-page="Productos">◇ Productos</button>
+    <button class="nav" data-page="Clientes">♙ Clientes</button>
+    <div class="menu-title">CONTROL</div>
+    <button class="nav" data-page="Deudas">▤ Deudas</button>
+    <button class="nav" data-page="Reportes">▥ Reportes</button>
+    <button class="nav" data-page="Capital">◆ Capital</button>
+    <button class="nav" data-page="Configuración">⚙ Configuración</button>
+    <button class="nav logout" id="logoutBtn">Cerrar sesión</button>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h2 id="pageTitle">Panel principal</h2>
+      <div class="user">ADMINISTRADOR</div>
+    </div>
+    <div id="dashboard">
+      <div class="welcome">
+        <h2>Bienvenido a Finance Pro</h2>
+        <p>Control financiero y administrativo de Crazy Bites.</p>
+      </div>
+      <div class="cards">
+        <div class="card"><span>EFECTIVO DISPONIBLE</span><strong>$0.00</strong></div>
+        <div class="card"><span>DINERO EN BANCOS</span><strong>$0.00</strong></div>
+        <div class="card"><span>INGRESOS</span><strong>$0.00</strong></div>
+        <div class="card"><span>GASTOS</span><strong>$0.00</strong></div>
+      </div>
+      <div class="section">
+        <h3>Resumen financiero</h3>
+        <div class="panel">
+          <p class="notice">Tu panel está preparado. Los importes se mostrarán cuando conectemos y validemos los datos de Supabase.</p>
+        </div>
+      </div>
+      <div class="section">
+        <h3>Actividad reciente</h3>
+        <div class="panel">Todavía no hay movimientos registrados.</div>
+      </div>
+    </div>
+    <div id="otherPage" class="hidden">
+      <div class="panel">
+        <h3 id="sectionTitle"></h3>
+        <p class="notice">Este módulo se habilitará en las siguientes etapas del proyecto.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const loginForm=document.getElementById('loginForm');
+loginForm.addEventListener('submit',function(e){
+  e.preventDefault();
+  document.getElementById('loginError').textContent=
+  'La conexión segura con Supabase se configurará en el siguiente paso.';
+});
+document.querySelectorAll('.nav[data-page]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    document.querySelectorAll('.nav').forEach(b=>b.classList.remove('active'));
+    button.classList.add('active');
+    const page=button.dataset.page;
+    document.getElementById('pageTitle').textContent=page;
+    document.getElementById('dashboard').classList.toggle('hidden',page!=='Inicio');
+    document.getElementById('otherPage').classList.toggle('hidden',page==='Inicio');
+    document.getElementById('sectionTitle').textContent=page;
+  });
+});
+</script>
+</body>
+</html>
