@@ -171,24 +171,91 @@ input{
   </main>
 </div>
 
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-const loginForm=document.getElementById('loginForm');
-loginForm.addEventListener('submit',function(e){
+const SUPABASE_URL = 'https://ayycfdoqbxscuhwspeaa.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_8GwSHOJFd5gB979jGltHyA_gSDrWq9y';
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const loginForm = document.getElementById('loginForm');
+const loginError = document.getElementById('loginError');
+const loginScreen = document.getElementById('loginScreen');
+const app = document.getElementById('app');
+
+function mostrarAplicacion() {
+  loginScreen.style.display = 'none';
+  app.style.display = 'block';
+}
+
+function mostrarLogin() {
+  app.style.display = 'none';
+  loginScreen.style.display = 'flex';
+}
+
+loginForm.addEventListener('submit', async function(e) {
   e.preventDefault();
-  document.getElementById('loginError').textContent=
-  'La conexión segura con Supabase se configurará en el siguiente paso.';
+
+  loginError.textContent = 'Verificando acceso...';
+
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    loginError.textContent = 'No se pudo iniciar sesión: ' + error.message;
+    return;
+  }
+
+  loginError.textContent = '';
+  mostrarAplicacion();
 });
-document.querySelectorAll('.nav[data-page]').forEach(button=>{
-  button.addEventListener('click',()=>{
-    document.querySelectorAll('.nav').forEach(b=>b.classList.remove('active'));
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    alert('No se pudo cerrar sesión: ' + error.message);
+    return;
+  }
+
+  mostrarLogin();
+});
+
+async function iniciarSistema() {
+  const { data, error } = await db.auth.getSession();
+
+  if (error || !data.session) {
+    mostrarLogin();
+  } else {
+    mostrarAplicacion();
+  }
+}
+
+document.querySelectorAll('.nav[data-page]').forEach(button => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('.nav').forEach(b => b.classList.remove('active'));
     button.classList.add('active');
-    const page=button.dataset.page;
-    document.getElementById('pageTitle').textContent=page;
-    document.getElementById('dashboard').classList.toggle('hidden',page!=='Inicio');
-    document.getElementById('otherPage').classList.toggle('hidden',page==='Inicio');
-    document.getElementById('sectionTitle').textContent=page;
+
+    const page = button.dataset.page;
+
+    document.getElementById('pageTitle').textContent = page;
+    document.getElementById('dashboard').classList.toggle('hidden', page !== 'Inicio');
+    document.getElementById('otherPage').classList.toggle('hidden', page === 'Inicio');
+    document.getElementById('sectionTitle').textContent = page;
   });
 });
+
+iniciarSistema();
 </script>
 </body>
 </html>
