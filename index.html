@@ -94,7 +94,64 @@ const banks=accounts.filter(a=>a.account_type==='bank');$('bankAccounts').innerH
 $('incomeList').innerHTML=tableTransactions(transactions.filter(t=>t.transaction_type==='income'));$('expenseList').innerHTML=tableTransactions(transactions.filter(t=>t.transaction_type==='expense'));
 $('transferList').innerHTML=transfers.length?`<table class="table"><thead><tr><th>Fecha</th><th>Origen</th><th>Destino</th><th>Importe</th><th>Estado</th><th>Acción</th></tr></thead><tbody>${transfers.map(t=>`<tr><td>${esc(t.transfer_date)}</td><td>${esc(accountName(t.from_account_id))}</td><td>${esc(accountName(t.to_account_id))}</td><td>${money(t.amount)}</td><td>${t.status==='voided'?'<span class="pill bad">Cancelada</span>':'<span class="pill">Aplicada</span>'}</td><td>${t.status==='voided'?'—':`<button class="btn danger" onclick="cancelTransfer('${t.id}')">Cancelar</button>`}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No hay transferencias.</div>';
 }
-async function refresh(){await loadBase();const balances=await loadBalances();optionsForAccounts('incomeAccount');optionsForAccounts('expenseAccount');optionsForAccounts('fromAccount');optionsForAccounts('toAccount');optionsForCategories('incomeCategory','income');optionsForCategories('expenseCategory','expense');renderAll(balances);}
+
+let products = [];
+
+async function loadProducts(){
+  const {data,error} = await db
+    .from('finance_products')
+    .select('*')
+    .order('name');
+
+  if(error) throw error;
+  products = data || [];
+}
+
+function renderProducts(){
+  const container = document.getElementById('productList');
+  if(!container) return;
+
+  container.innerHTML = products.length
+    ? `<table class="table">
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Precio</th>
+            <th>Costo</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${products.map(p => `
+            <tr>
+              <td>${esc(p.name)}</td>
+              <td>${money(p.sale_price)}</td>
+              <td>${money(p.cost_method === 'manual' ? p.manual_cost : 0)}</td>
+              <td>${p.is_active ? 'Activo' : 'Inactivo'}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`
+    : '<div class="empty">Todavía no hay productos registrados.</div>';
+}
+
+async function refresh(){
+  await loadBase();
+  await loadProducts();
+  const balances=await loadBalances();
+
+  optionsForAccounts('incomeAccount');
+  optionsForAccounts('expenseAccount');
+  optionsForAccounts('fromAccount');
+  optionsForAccounts('toAccount');
+
+  optionsForCategories('incomeCategory','income');
+  optionsForCategories('expenseCategory','expense');
+
+  renderAll(balances);
+  renderProducts();
+}
+
 async function cancelTransaction(id){const reason=prompt('Escribe el motivo de la cancelación:');if(reason===null)return;if(!reason.trim()){alert('Debes escribir el motivo.');return;}if(!confirm('¿Confirmas cancelar este movimiento? Se conservará en el historial.'))return;const {error}=await db.from('finance_transactions').update({status:'voided',voided_at:new Date().toISOString(),void_reason:reason.trim()}).eq('id',id);if(error){alert('No se pudo cancelar: '+error.message);return;}await refresh();alert('Movimiento cancelado.');}
 window.cancelTransaction=cancelTransaction;
 async function cancelTransfer(id){
