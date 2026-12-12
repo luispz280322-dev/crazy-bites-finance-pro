@@ -201,6 +201,7 @@ const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(Number(n)||0);
 const today=()=>new Date().toLocaleDateString('en-CA');
 let accounts=[],categories=[],transactions=[],transfers=[];
+let ingredients=[],inventoryMovements=[];
 function msg(id,text,isError=false){$(id).textContent=text;$(id).style.color=isError?'#fda4af':'#4ade80';}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function accountName(id){return accounts.find(a=>a.id===id)?.name||'Cuenta';}
@@ -231,6 +232,136 @@ $('transferList').innerHTML=transfers.length?`<table class="table"><thead><tr><t
 }
 
 let products = [];
+
+async function loadInventory(){
+  const [ingredientsResult,movementsResult] = await Promise.all([
+    db.from('finance_ingredients')
+      .select('*')
+      .eq('is_active',true)
+      .order('name'),
+    db.from('finance_inventory_movements')
+      .select('*, finance_ingredients(name,unit)')
+      .order('movement_date',{ascending:false})
+      .limit(100)
+  ]);
+
+  if(ingredientsResult.error) throw ingredientsResult.error;
+  if(movementsResult.error) throw movementsResult.error;
+
+  ingredients = ingredientsResult.data || [];
+  inventoryMovements = movementsResult.data || [];
+}
+
+function renderInventory(){
+  const list = $('inventoryList');
+  const history = $('movementList');
+  const select = $('movementIngredient');
+
+  if(!list || !history || !select) return;
+
+  select.innerHTML = ingredients.length
+    ? ingredients.map(i =>
+        `<option value="${i.id}">${esc(i.name)} (${esc(i.unit)})</option>`
+      ).join('')
+    : '<option value="">No hay ingredientes registrados</option>';
+
+  list.innerHTML = ingredients.length
+    ? `<table class="table">
+        <tr><th>Ingrediente</th><th>Existencia</th><th>Costo por unidad</th></tr>
+        ${ingredients.map(i => `
+          <tr>
+            <td>${esc(i.name)}</td>
+            <td>${Number(i.current_stock).toFixed(3)} ${esc(i.unit)}</td>
+            <td>${money(i.unit_cost)}</td>
+          </tr>
+        `).join('')}
+      </table>`
+    : '<div class="empty">Todavía no hay ingredientes registrados.</div>';
+
+  history.innerHTML = inventoryMovements.length
+    ? `<table class="table">
+        <tr><th>Fecha</th><th>Ingrediente</th><th>Movimiento</th><th>Cantidad</th></tr>
+        ${inventoryMovements.map(m => `
+          <tr>
+            <td>${esc(m.movement_date)}</td>
+            <td>${esc(m.finance_ingredients?.name || 'Ingrediente')}</td>
+            <td>${m.movement_type === 'entry' ? 'Entrada' : m.movement_type === 'exit' ? 'Salida' : 'Ajuste'}</td>
+            <td>${Number(m.quantity).toFixed(3)} ${esc(m.finance_ingredients?.unit || '')}</td>
+          </tr>
+        `).join('')}
+      </table>`
+    : '<div class="empty">Todavía no hay movimientos registrados.</div>';
+}
+
+async function saveIngredient(e){
+  e.preventDefault();
+
+  const name = $('ingredientName').value.trim();
+  const unit = $('ingredientUnit').value;
+  const cost = Number($('ingredientCost').value);
+
+  if(!name || cost < 0){
+    msg('ingredientMsg','Revisa los datos del ingrediente.',true);
+    return;
+  }
+
+  const {error} = await db.from('finance_ingredients').insert({
+    name,
+    unit,
+    unit_cost:cost
+  });
+
+  if(error){
+    msg('ingredientMsg','Error: '+error.message,true);
+    return;
+  }
+
+  $('ingredientForm').reset();
+  msg('ingredientMsg','Ingrediente guardado correctamente.');
+  await loadInventory();
+  renderInventory();
+}
+
+async function submitInventoryMovement(e){
+  e.preventDefault();
+
+  const ingredientId = $('movementIngredient').value;
+  const type = $('movementType').value;
+  const quantity = Number($('movementQuantity').value);
+  const cost = Number($('movementCost').value);
+  const date = $('movementDate').value;
+  const description = $('movementDescription').value.trim();
+
+  if(!ingredientId){
+    msg('movementMsg','Selecciona un ingrediente.',true);
+    return;
+  }
+
+  if(type === 'adjustment' ? quantity < 0 : quantity <= 0){
+    msg('movementMsg','Revisa la cantidad indicada.',true);
+    return;
+  }
+
+  const {error} = await db.rpc('finance_register_inventory_movement',{
+    p_ingredient_id:ingredientId,
+    p_movement_type:type,
+    p_quantity:quantity,
+    p_unit_cost:cost,
+    p_movement_date:date || today(),
+    p_description:description || null
+  });
+
+  if(error){
+    msg('movementMsg','Error: '+error.message,true);
+    return;
+  }
+
+  $('movementForm').reset();
+  $('movementDate').value = today();
+  msg('movementMsg','Movimiento guardado correctamente.');
+  await loadInventory();
+  renderInventory();
+}
 
 async function loadProducts(){
   const {data,error} = await db
