@@ -565,6 +565,8 @@ window.toggleProduct = toggleProduct;
 async function refresh(){
   await loadBase();
   await loadProducts();
+  await loadInventory();
+  renderInventory();
   const balances=await loadBalances();
 
   optionsForAccounts('incomeAccount');
@@ -612,6 +614,8 @@ async function submitTransaction(type,e){e.preventDefault();const p=type==='inco
 const payload={account_id:$(p+'Account').value,category_id:$(p+'Category').value,transaction_type:type,amount,transaction_date:$(p+'Date').value,payment_method:$(p+'Method').value,description:$(p+'Description').value.trim(),reference:$(p+'Reference').value.trim()||null,source_type:'manual'};
 const {error}=await db.from('finance_transactions').insert(payload);if(error){msg(p+'Msg','Error: '+error.message,true);return;}$(p+'Form').reset();$(p+'Date').value=today();msg(p+'Msg','Guardado correctamente.');await refresh();}
 $('incomeForm').addEventListener('submit',e=>submitTransaction('income',e));$('expenseForm').addEventListener('submit',e=>submitTransaction('expense',e));
+$('ingredientForm').addEventListener('submit',saveIngredient);
+$('movementForm').addEventListener('submit',submitInventoryMovement);
 $('transferForm').addEventListener('submit',async e=>{e.preventDefault();const from=$('fromAccount').value,to=$('toAccount').value,amount=Number($('transferAmount').value);if(from===to){msg('transferMsg','Elige dos cuentas diferentes.',true);return;}if(!(amount>0)){msg('transferMsg','El importe debe ser mayor que cero.',true);return;}const {error}=await db.from('finance_transfers').insert({from_account_id:from,to_account_id:to,amount,transfer_date:$('transferDate').value,description:$('transferDescription').value.trim()||null,status:'posted'});if(error){msg('transferMsg','Error: '+error.message,true);return;}$('transferForm').reset();$('transferDate').value=today();msg('transferMsg','Transferencia guardada.');await refresh();});
 document.querySelectorAll('.nav[data-page]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav[data-page]').forEach(x=>x.classList.remove('active'));b.classList.add('active');const page=b.dataset.page;$('pageTitle').textContent=page;document.querySelectorAll('main section[id^="view-"]').forEach(s=>s.classList.add('hidden'));$('view-'+page).classList.remove('hidden');}));
 $('incomeDate').value=today();$('expenseDate').value=today();$('transferDate').value=today();
