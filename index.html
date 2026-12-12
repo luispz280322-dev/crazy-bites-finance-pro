@@ -92,11 +92,38 @@ const cashAccounts=accounts.filter(a=>a.account_type==='cash');$('cashAccount').
 $('cashMovements').innerHTML=tableTransactions(posted.filter(t=>cashAccounts.some(a=>a.id===t.account_id)).slice(0,100));
 const banks=accounts.filter(a=>a.account_type==='bank');$('bankAccounts').innerHTML=banks.length?`<table class="table"><thead><tr><th>Cuenta</th><th>Saldo</th></tr></thead><tbody>${banks.map(a=>{const b=balances.find(x=>x.account_id===a.id);return `<tr><td>${esc(a.name)}</td><td>${money(b?.balance)}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No hay cuentas bancarias activas.</div>';
 $('incomeList').innerHTML=tableTransactions(transactions.filter(t=>t.transaction_type==='income'));$('expenseList').innerHTML=tableTransactions(transactions.filter(t=>t.transaction_type==='expense'));
-$('transferList').innerHTML=transfers.length?`<table class="table"><thead><tr><th>Fecha</th><th>Origen</th><th>Destino</th><th>Importe</th><th>Estado</th></tr></thead><tbody>${transfers.map(t=>`<tr><td>${esc(t.transfer_date)}</td><td>${esc(accountName(t.from_account_id))}</td><td>${esc(accountName(t.to_account_id))}</td><td>${money(t.amount)}</td><td>${t.status==='voided'?'<span class="pill bad">Cancelada</span>':'<span class="pill">Aplicada</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No hay transferencias.</div>';
+$('transferList').innerHTML=transfers.length?`<table class="table"><thead><tr><th>Fecha</th><th>Origen</th><th>Destino</th><th>Importe</th><th>Estado</th><th>Acción</th></tr></thead><tbody>${transfers.map(t=>`<tr><td>${esc(t.transfer_date)}</td><td>${esc(accountName(t.from_account_id))}</td><td>${esc(accountName(t.to_account_id))}</td><td>${money(t.amount)}</td><td>${t.status==='voided'?'<span class="pill bad">Cancelada</span>':'<span class="pill">Aplicada</span>'}</td><td>${t.status==='voided'?'—':`<button class="btn danger" onclick="cancelTransfer('${t.id}')">Cancelar</button>`}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No hay transferencias.</div>';
 }
 async function refresh(){await loadBase();const balances=await loadBalances();optionsForAccounts('incomeAccount');optionsForAccounts('expenseAccount');optionsForAccounts('fromAccount');optionsForAccounts('toAccount');optionsForCategories('incomeCategory','income');optionsForCategories('expenseCategory','expense');renderAll(balances);}
 async function cancelTransaction(id){const reason=prompt('Escribe el motivo de la cancelación:');if(reason===null)return;if(!reason.trim()){alert('Debes escribir el motivo.');return;}if(!confirm('¿Confirmas cancelar este movimiento? Se conservará en el historial.'))return;const {error}=await db.from('finance_transactions').update({status:'voided',voided_at:new Date().toISOString(),void_reason:reason.trim()}).eq('id',id);if(error){alert('No se pudo cancelar: '+error.message);return;}await refresh();alert('Movimiento cancelado.');}
 window.cancelTransaction=cancelTransaction;
+async function cancelTransfer(id){
+  const reason=prompt('Escribe el motivo de la cancelación:');
+  if(reason===null)return;
+  if(!reason.trim()){
+    alert('Debes escribir un motivo.');
+    return;
+  }
+  if(!confirm('¿Confirmas cancelar esta transferencia?'))return;
+
+  const {error}=await db
+    .from('finance_transfers')
+    .update({
+      status:'voided',
+      voided_at:new Date().toISOString(),
+      void_reason:reason.trim()
+    })
+    .eq('id',id);
+
+  if(error){
+    alert('Error al cancelar: '+error.message);
+    return;
+  }
+
+  alert('Transferencia cancelada correctamente.');
+  await refresh();
+}
+window.cancelTransfer=cancelTransfer;
 async function submitTransaction(type,e){e.preventDefault();const p=type==='income'?'income':'expense';const amount=Number($(p+'Amount').value);if(!(amount>0)){msg(p+'Msg','El importe debe ser mayor que cero.',true);return;}
 const payload={account_id:$(p+'Account').value,category_id:$(p+'Category').value,transaction_type:type,amount,transaction_date:$(p+'Date').value,payment_method:$(p+'Method').value,description:$(p+'Description').value.trim(),reference:$(p+'Reference').value.trim()||null,source_type:'manual'};
 const {error}=await db.from('finance_transactions').insert(payload);if(error){msg(p+'Msg','Error: '+error.message,true);return;}$(p+'Form').reset();$(p+'Date').value=today();msg(p+'Msg','Guardado correctamente.');await refresh();}
